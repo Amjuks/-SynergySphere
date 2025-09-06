@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ task.title }}</h2>
+<p>{{ task.description }}</p>
+<p>Status: {{ task.get_status_display }}</p>
+<p>Assignee: {{ task.assignee }}</p>
+<p>Due: {{ task.due_date }}</p>
+
+<a href="{% url 'edit_task' task.pk %}" class="btn btn-warning">Edit Task</a>
+
+{% if task.status != "done" %}
+  <a href="{% url 'mark_task_done' task.pk %}" class="btn btn-success">Mark as Done</a>
+{% endif %}
+
+<a href="{% url 'project_detail' task.project.pk %}" class="btn btn-secondary">Back to Project</a>
+{% endblock %}

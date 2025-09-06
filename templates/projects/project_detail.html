@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Project header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2>{{ project.name }}</h2>
+      <p class="text-muted">{{ project.description }}</p>
+    </div>
+    <div>
+      <div class="progress" style="width:200px;">
+        <div class="progress-bar" role="progressbar" style="width: {{ progress }}%;">
+          {{ progress }}%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+
+    <!-- Tasks Column -->
+    <div class="col-md-8">
+      <div class="row">
+
+        <!-- To Do Column -->
+        <div class="col-md-4 mb-3">
+          <h5>To Do</h5>
+          <div class="list-group task-column" data-status="todo">
+            {% for task in tasks_todo %}
+              <div class="list-group-item task-card" data-task-id="{{ task.id }}" draggable="true">
+                <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                <div class="mt-1 small text-muted">
+                  {% if task.assignee %}Assigned to {{ task.assignee.username }}{% endif %}
+                  {% if task.due_date %} | Due {{ task.due_date }}{% endif %}
+                </div>
+                <div class="mt-1">
+                  <a href="{% url 'edit_task' task.pk %}" class="btn btn-sm btn-outline-warning">✏️</a>
+                  <a href="{% url 'mark_task_done' task.pk %}" class="btn btn-sm btn-outline-success">✅</a>
+                  <a href="{% url 'delete_task' task.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">🗑️</a>
+                </div>
+              </div>
+            {% empty %}
+              <div class="list-group-item text-muted empty-placeholder">No tasks</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="col-md-4 mb-3">
+          <h5>In Progress</h5>
+          <div class="list-group task-column" data-status="in_progress">
+            {% for task in tasks_in_progress %}
+              <div class="list-group-item task-card" data-task-id="{{ task.id }}" draggable="true">
+                <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                <div class="mt-1 small text-muted">
+                  {% if task.assignee %}Assigned to {{ task.assignee.username }}{% endif %}
+                  {% if task.due_date %} | Due {{ task.due_date }}{% endif %}
+                </div>
+                <div class="mt-1">
+                  <a href="{% url 'edit_task' task.pk %}" class="btn btn-sm btn-outline-warning">✏️</a>
+                  <a href="{% url 'mark_task_done' task.pk %}" class="btn btn-sm btn-outline-success">✅</a>
+                  <a href="{% url 'delete_task' task.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">🗑️</a>
+                </div>
+              </div>
+            {% empty %}
+              <div class="list-group-item text-muted empty-placeholder">No tasks</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="col-md-4 mb-3">
+          <h5>Done</h5>
+          <div class="list-group task-column" data-status="done">
+            {% for task in tasks_done %}
+              <div class="list-group-item task-card" data-task-id="{{ task.id }}" draggable="true">
+                <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                <div class="mt-1 small text-muted">
+                  {% if task.assignee %}Assigned to {{ task.assignee.username }}{% endif %}
+                  {% if task.due_date %} | Due {{ task.due_date }}{% endif %}
+                </div>
+                <div class="mt-1">
+                  <a href="{% url 'edit_task' task.pk %}" class="btn btn-sm btn-outline-warning">✏️</a>
+                  <a href="{% url 'mark_task_done' task.pk %}" class="btn btn-sm btn-outline-success">✅</a>
+                  <a href="{% url 'delete_task' task.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">🗑️</a>
+                </div>
+              </div>
+            {% empty %}
+              <div class="list-group-item text-muted empty-placeholder">No tasks</div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+      <a href="{% url 'create_task' project.pk %}" class="btn btn-success btn-sm mt-2">+ Add Task</a>
+    </div>
+
+    <!-- Members & Comments Column -->
+    <div class="col-md-4">
+
+      <!-- Members Card -->
+      <div class="card mb-3 shadow-sm">
+        <div class="card-header">Members</div>
+        <div class="card-body">
+          {% for m in members %}
+            <div class="d-flex justify-content-between">
+              <span>{{ m.user.username }}</span>
+              <span class="text-muted">{{ m.get_role_display }}</span>
+            </div>
+          {% empty %}
+            <p class="text-muted">No members yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Comments Card -->
+      <div class="card shadow-sm">
+        <div class="card-header">Discussion</div>
+        <div class="card-body comment-box">
+          {% for comment in project.comments.all %}
+            <div class="mb-2">
+              <strong>{{ comment.author.username }}</strong>
+              <small class="text-muted">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+              <p class="mb-1">{{ comment.content }}</p>
+            </div>
+          {% empty %}
+            <p class="text-muted">No comments yet.</p>
+          {% endfor %}
+        </div>
+        <div class="card-footer">
+          <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="comment_submit" value="1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Post Comment</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/project_detail.js' %}"></script>
+{% endblock %}
